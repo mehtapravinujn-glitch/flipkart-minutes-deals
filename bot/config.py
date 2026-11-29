@@ -5,7 +5,7 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 
 # Deal Filters & Settings
-DEFAULT_PINCODE = os.getenv("PINCODE", "560045").strip()
+DEFAULT_PINCODE = os.getenv("PINCODE", "411057").strip()
 FLIPKART_COOKIE = os.getenv("FLIPKART_COOKIE", "").strip()
 DEFAULT_MIN_DISCOUNT = int(os.getenv("MIN_DISCOUNT", "65"))
 MIN_DISCOUNT = DEFAULT_MIN_DISCOUNT
