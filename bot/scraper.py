@@ -215,6 +215,10 @@ class FlipkartScraper:
                 timeout=12
             )
             if res.status_code != 200:
+                # Log a short, sanitized response preview so blocked/invalid API
+                # responses are distinguishable from a genuinely empty product page.
+                preview = re.sub(r"\s+", " ", (res.text or ""))[:240]
+                print(f"[Flipkart API] HTTP {res.status_code} for Rome page {clean_uri[:120]} | response: {preview}")
                 return None
             parsed_json = res.json()
 
@@ -239,7 +243,8 @@ class FlipkartScraper:
                     return self.fetch_rome_page(target_path, redirect_count + 1)
 
             return parsed_json
-        except Exception:
+        except Exception as exc:
+            print(f"[Flipkart API] Request/JSON error for Rome page {clean_uri[:120]}: {type(exc).__name__}: {str(exc)[:240]}")
             return None
 
     def parse_products_from_json(self, json_data):
