@@ -56,6 +56,35 @@ jobs:
           restore-keys: |
             deals-cache-
 
+      - name: Validate Telegram credentials and destination
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+          chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+          if not token or not chat_id:
+              sys.exit("TELEGRAM CONFIG ERROR: Add non-empty TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID repository secrets.")
+          def api(method, payload=None):
+              url = f"https://api.telegram.org/bot{token}/{method}"
+              data = json.dumps(payload or {}).encode()
+              req = urllib.request.Request(url, data=data, headers={"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      result = json.loads(response.read().decode())
+              except urllib.error.HTTPError as e:
+                  detail = e.read().decode(errors="replace")
+                  sys.exit(f"TELEGRAM API ERROR ({method}): HTTP {e.code}: {detail[:300]}")
+              if not result.get("ok"):
+                  sys.exit(f"TELEGRAM API ERROR ({method}): {result.get('description','unknown error')}")
+              return result["result"]
+          bot = api("getMe")
+          chat = api("getChat", {"chat_id": chat_id})
+          print(f"Telegram credentials valid. Bot=@{bot.get('username','unknown')}; destination={chat.get('title') or chat.get('username') or chat.get('id')}.")
+          PY
+
       - name: Run Flipkart Minutes Deals Scraper
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
