@@ -8,7 +8,7 @@ on:
       - 'bot/**'
   schedule:
     # Every 5 minutes during daytime/evening IST (08:30 AM–11:55 PM)
-    - cron: '*/5 3-18 * * *'
+    - cron: '2-59/5 3-18 * * *'
   repository_dispatch:
     types: [hourly_deals_scan, flipkart_scan]
   workflow_dispatch:
